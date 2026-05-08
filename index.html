@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>🐱 Cat Adventure - Cenário em Movimento</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        overflow: hidden;
+        background: #2c3e50;
+        font-family: 'Segoe UI', 'Arial', sans-serif;
+        touch-action: none;
+    }
+
+    canvas {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    #menu {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(8px);
+        z-index: 10;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: clamp(40px, 10vw, 60px);
+        color: #f9ca24;
+        text-shadow: 4px 4px 0 #2d3436;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    #startBtn {
+        padding: 15px 42px;
+        font-size: clamp(24px, 6vw, 28px);
+        font-weight: bold;
+        border: none;
+        border-radius: 60px;
+        background: #f1c40f;
+        color: #2c3e50;
+        cursor: pointer;
+        box-shadow: 0 7px 0 #b7950b;
+        transition: 0.05s linear;
+        margin: 10px 0;
+    }
+
+    #startBtn:active {
+        transform: translateY(4px);
+        box-shadow: 0 3px 0 #b7950b;
+    }
+
+    .ranking-container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 20px;
+        padding: 20px;
+        margin-top: 20px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .ranking-container h2 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 24px;
+    }
+
+    .ranking-list {
+        list-style: none;
+    }
+
+    .ranking-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+        font-size: 16px;
+    }
+
+    .ranking-list li:first-child {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        border-radius: 10px 10px 0 0;
+        font-weight: bold;
+    }
+
+    .rank-number {
+        font-weight: bold;
+        color: #e17055;
+        width: 35px;
+    }
+
+    .rank-name {
+        flex: 1;
+        text-align: left;
+        font-weight: 500;
+    }
+
+    .rank-score {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .rank-date {
+        font-size: 11px;
+        color: #7f8c8d;
+        margin-left: 10px;
+    }
+
+    .reset-rank {
+        margin-top: 15px;
+        padding: 8px 20px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 14px;
+        width: 100%;
+    }
+
+    .reset-rank:active {
+        transform: scale(0.98);
+    }
+
+    .name-input-area {
+        margin: 15px 0;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #playerName {
+        padding: 10px;
+        border-radius: 25px;
+        border: 2px solid #f1c40f;
+        font-size: 16px;
+        text-align: center;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .save-name-btn {
+        padding: 10px 20px;
+        background: #2ecc71;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+    }
+
+    #gameOver {
+        position: fixed;
+        width: 90%;
+        max-width: 500px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        font-size: clamp(32px, 8vw, 52px);
+        font-weight: bold;
+        color: white;
+        text-shadow: 4px 4px 0 black;
+        z-index: 10;
+        background: rgba(0,0,0,0.95);
+        padding: 30px 20px;
+        backdrop-filter: blur(8px);
+        border-radius: 30px;
+        display: none;
+        pointer-events: none;
+    }
+
+    #restartBtn {
+        margin-top: 20px;
+        padding: 12px 30px;
+        font-size: clamp(20px, 5vw, 24px);
+        background: #e17055;
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #b03a2e;
+        pointer-events: auto;
+    }
+
+    #restartBtn:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #b03a2e;
+    }
+
+    .tap-hint {
+        position: fixed;
+        bottom: 20px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 14px;
+        color: rgba(255,255,255,0.7);
+        background: rgba(0,0,0,0.5);
+        padding: 6px;
+        z-index: 5;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>🐱 CAT ADVENTURE</h1>
+    
+    <div class="name-input-area">
+        <input type="text" id="playerName" placeholder="Seu nome" maxlength="15">
+        <button class="save-name-btn" id="saveNameBtn">✅ Salvar</button>
+    </div>
+    
+    <button id="startBtn">▶ INICIAR</button>
+    
+    <div class="ranking-container">
+        <h2>🏆 TOP 5 MELHORES 🏆</h2>
+        <ul class="ranking-list" id="rankingList">
+            <li>Carregando...</li>
+        </ul>
+        <button class="reset-rank" id="resetRankBtn">🗑️ Resetar Ranking</button>
+    </div>
+</div>
+
+<div id="gameOver"></div>
+<div class="tap-hint">👆 Toque na tela para pular</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+    (function() {
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let gameRunning = false;
+        let animationId = null;
+        let obstacleInterval = null;
+
+        const menu = document.getElementById("menu");
+        const gameOverDiv = document.getElementById("gameOver");
+        const rankingListEl = document.getElementById("rankingList");
+        const playerNameInput = document.getElementById("playerName");
+        
+        // Configurações
+        const GRAVITY = 0.8;
+        const JUMP_POWER = -12;
+        const OBSTACLE_SPEED = 5.5;
+        const OBSTACLE_INTERVAL_MS = 1600;
+        
+        // Velocidades do cenário (movimento parallax)
+        let cloudOffset = 0;
+        let mountainOffset = 0;
+        const CLOUD_SPEED = 0.5;
+        const MOUNTAIN_SPEED = 1.2;
+
+        let cat, obstacles, score;
+        let currentPlayerName = "Jogador";
+
+        // ========== SISTEMA DE RANKING ==========
+        function loadRanking() {
+            const saved = localStorage.getItem("catAdventureRanking");
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return [];
+        }
+
+        function saveRanking(ranking) {
+            localStorage.setItem("catAdventureRanking", JSON.stringify(ranking));
+        }
+
+        function addScoreToRanking(playerName, score) {
+            let ranking = loadRanking();
+            
+            ranking.push({
+                name: playerName,
+                score: score,
+                date: new Date().toLocaleDateString('pt-BR')
+            });
+            
+            ranking.sort((a, b) => b.score - a.score);
+            ranking = ranking.slice(0, 5);
+            
+            saveRanking(ranking);
+            updateRankingDisplay();
+        }
+        
+        function updateRankingDisplay() {
+            const ranking = loadRanking();
+            rankingListEl.innerHTML = '';
+            
+            if (ranking.length === 0) {
+                rankingListEl.innerHTML = '<li style="justify-content:center;">✨ Sem pontuações ainda ✨</li>';
+                return;
+            }
+            
+            ranking.forEach((entry, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="rank-number">${index + 1}º</span>
+                    <span class="rank-name">${escapeHtml(entry.name)}</span>
+                    <span class="rank-score">${entry.score} pts</span>
+                    <span class="rank-date">${entry.date}</span>
+                `;
+                rankingListEl.appendChild(li);
+            });
+        }
+        
+        function isNewHighScore(score) {
+            const ranking = loadRanking();
+            if (ranking.length < 5) return true;
+            const lowestScore = ranking[ranking.length - 1].score;
+            return score > lowestScore;
+        }
+        
+        function checkAndAddHighScore(finalScore) {
+            if (!isNewHighScore(finalScore)) return false;
+            addScoreToRanking(currentPlayerName, finalScore);
+            return true;
+        }
+        
+        function resetRanking() {
+            if (confirm("Tem certeza que deseja resetar todo o ranking?")) {
+                localStorage.removeItem("catAdventureRanking");
+                updateRankingDisplay();
+            }
+        }
+        
+        // ========== FIM SISTEMA DE RANKING ==========
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function loadPlayerName() {
+            const savedName = localStorage.getItem("catAdventurePlayerName");
+            if (savedName) {
+                currentPlayerName = savedName;
+                playerNameInput.value = savedName;
+            }
+        }
+        
+        function savePlayerName() {
+            const newName = playerNameInput.value.trim();
+            if (newName === "") {
+                alert("Por favor, digite um nome!");
+                return;
+            }
+            currentPlayerName = newName;
+            localStorage.setItem("catAdventurePlayerName", newName);
+            alert(`Nome salvo: ${newName}`);
+        }
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (gameRunning) drawGame();
+        }
+        
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+        
+        function initGame() {
+            cat = {
+                x: 100,
+                y: canvas.height - 150,
+                width: 48,
+                height: 48,
+                velocityY: 0,
+                isOnGround: true
+            };
+            obstacles = [];
+            score = 0;
+        }
+        
+        // ========== DESENHO DO CENÁRIO EM MOVIMENTO ==========
+        
+        function drawSky() {
+            // Céu gradiente
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.7);
+            gradient.addColorStop(0, "#87CEEB");
+            gradient.addColorStop(1, "#b8e1fc");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function drawClouds() {
+            // Atualizar posição das nuvens
+            cloudOffset += CLOUD_SPEED;
+            if (cloudOffset > canvas.width) cloudOffset = 0;
+            
+            // Nuvem 1
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            let cloudX = (cloudOffset) % (canvas.width + 200) - 100;
+            drawCloud(cloudX, 60, 80, 50);
+            drawCloud(cloudX + 250, 100, 70, 45);
+            drawCloud(cloudX + 500, 45, 90, 55);
+            drawCloud(cloudX - 200, 120, 65, 40);
+            drawCloud(cloudX + 350, 80, 85, 50);
+            
+            // Nuvem 2 (mais lenta para efeito parallax)
+            let cloudX2 = (cloudOffset * 0.6) % (canvas.width + 300) - 150;
+            drawCloud(cloudX2 + 100, 140, 60, 38);
+            drawCloud(cloudX2 + 400, 30, 75, 48);
+            drawCloud(cloudX2 - 150, 90, 70, 42);
+        }
+        
+        function drawCloud(x, y, width, height) {
+            ctx.beginPath();
+            ctx.ellipse(x, y, width * 0.5, height * 0.6, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + width * 0.3, y - height * 0.2, width * 0.4, height * 0.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(x - width * 0.2, y - height * 0.1, width * 0.35, height * 0.45, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + width * 0.5, y, width * 0.35, height * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function drawMountains() {
+            // Atualizar posição das montanhas
+            mountainOffset += MOUNTAIN_SPEED;
+            if (mountainOffset > canvas.width * 2) mountainOffset = 0;
+            
+            const mountainBaseY = canvas.height * 0.65;
+            
+            // Montanhas ao fundo (mais claras)
+            ctx.fillStyle = "#7f8fa6";
+            drawMountain((mountainOffset * 0.5) % (canvas.width + 300) - 150, mountainBaseY, 180, 120);
+            drawMountain((mountainOffset * 0.5) % (canvas.width + 300) + 200, mountainBaseY, 220, 140);
+            drawMountain((mountainOffset * 0.5) % (canvas.width + 300) + 500, mountainBaseY, 160, 100);
+            
+            // Montanhas mais próximas (mais escuras)
+            ctx.fillStyle = "#576574";
+            drawMountain((mountainOffset) % (canvas.width + 400) - 200, mountainBaseY + 20, 200, 130);
+            drawMountain((mountainOffset) % (canvas.width + 400) + 300, mountainBaseY + 15, 240, 150);
+            drawMountain((mountainOffset) % (canvas.width + 400) + 650, mountainBaseY + 25, 180, 110);
+            
+            // Montanhas frontais (detalhe)
+            ctx.fillStyle = "#2c3e50";
+            drawMountain((mountainOffset * 1.5) % (canvas.width + 500) - 100, mountainBaseY + 40, 150, 95);
+            drawMountain((mountainOffset * 1.5) % (canvas.width + 500) + 400, mountainBaseY + 35, 190, 115);
+        }
+        
+        function drawMountain(x, baseY, width, height) {
+            ctx.beginPath();
+            ctx.moveTo(x, baseY);
+            ctx.lineTo(x + width / 2, baseY - height);
+            ctx.lineTo(x + width, baseY);
+            ctx.fill();
+            
+            // Neve no topo
+            ctx.fillStyle = "rgba(255,255,255,0.7)";
+            ctx.beginPath();
+            ctx.moveTo(x + width / 2 - 15, baseY - height + 10);
+            ctx.lineTo(x + width / 2, baseY - height - 5);
+            ctx.lineTo(x + width / 2 + 15, baseY - height + 10);
+            ctx.fill();
+        }
+        
+        function drawGround() {
+            const groundY = canvas.height - 110;
+            
+            // Gramado
+            ctx.fillStyle = "#6ab04c";
+            ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+            
+            // Detalhes da grama
+            ctx.fillStyle = "#3e8e41";
+            ctx.fillRect(0, groundY + 8, canvas.width, 8);
+            
+            // Pequenas flores na grama
+            ctx.fillStyle = "#f1c40f";
+            for (let i = 0; i < 12; i++) {
+                ctx.beginPath();
+                ctx.arc((i * 80 + (Date.now() * 0.05) % 80) % canvas.width, groundY + 5, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function drawCat() {
+            const { x, y, width, height } = cat;
+            
+            // Corpo
+            ctx.fillStyle = "#f8f9fa";
+            ctx.fillRect(x, y, width, height);
+            
+            // Orelhas
+            ctx.fillStyle = "#f8f9fa";
+            ctx.beginPath();
+            ctx.moveTo(x + 6, y);
+            ctx.lineTo(x + 18, y - 18);
+            ctx.lineTo(x + 28, y);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x + width - 6, y);
+            ctx.lineTo(x + width - 18, y - 18);
+            ctx.lineTo(x + width - 28, y);
+            ctx.fill();
+            
+            // Manchas
+            ctx.fillStyle = "#2d3436";
+            ctx.fillRect(x + 10, y + 12, 12, 16);
+            ctx.fillRect(x + width - 22, y + 12, 12, 16);
+            
+            // Olhos
+            ctx.fillStyle = "white";
+            ctx.fillRect(x + 13, y + 15, 4, 4);
+            ctx.fillRect(x + width - 19, y + 15, 4, 4);
+            
+            // Pupilas
+            ctx.fillStyle = "#2d3436";
+            ctx.fillRect(x + 14, y + 16, 2, 2);
+            ctx.fillRect(x + width - 18, y + 16, 2, 2);
+            
+            // Bigodes
+            ctx.beginPath();
+            ctx.strokeStyle = "#2d3436";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                ctx.moveTo(x + 38, y + 20 + i * 6);
+                ctx.lineTo(x + 55, y + 16 + i * 8);
+                ctx.moveTo(x + 10, y + 20 + i * 6);
+                ctx.lineTo(x - 7, y + 16 + i * 8);
+                ctx.stroke();
+            }
+            
+            // Rabo (movimento)
+            ctx.beginPath();
+            ctx.moveTo(x + width, y + height - 15);
+            ctx.quadraticCurveTo(x + width + 15 + Math.sin(Date.now() * 0.01) * 5, y + height - 25, x + width + 10, y + height - 35);
+            ctx.lineTo(x + width + 5, y + height - 30);
+            ctx.fillStyle = "#f8f9fa";
+            ctx.fill();
+        }
+        
+        function createObstacle() {
+            obstacles.push({
+                x: canvas.width,
+                y: canvas.height - 140,
+                width: 42,
+                height: 42
+            });
+        }
+        
+        function drawObstacles() {
+            for (let i = 0; i < obstacles.length; i++) {
+                const obs = obstacles[i];
+                obs.x -= OBSTACLE_SPEED;
+                
+                // Caixa de papelão
+                ctx.fillStyle = "#b87c4f";
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = "#8b5a2b";
+                ctx.fillRect(obs.x + 6, obs.y + 10, obs.width - 12, 6);
+                ctx.fillRect(obs.x + 6, obs.y + 24, obs.width - 12, 6);
+                
+                // Colisão
+                if (cat.x < obs.x + obs.width &&
+                    cat.x + cat.width > obs.x &&
+                    cat.y < obs.y + obs.height &&
+                    cat.y + cat.height > obs.y) {
+                    endGame("💀 GAME OVER 💀");
+                }
+                
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    i--;
+                }
+            }
+        }
+        
+        function updatePhysics() {
+            cat.velocityY += GRAVITY;
+            cat.y += cat.velocityY;
+            
+            const groundLevel = canvas.height - 110 - cat.height;
+            if (cat.y >= groundLevel) {
+                cat.y = groundLevel;
+                cat.velocityY = 0;
+                cat.isOnGround = true;
+            } else {
+                cat.isOnGround = false;
+            }
+        }
+        
+        function drawUI() {
+            ctx.fillStyle = "white";
+            ctx.font = "bold 32px 'Courier New'";
+            ctx.shadowBlur = 0;
+            ctx.fillText(`🏆 ${score}`, canvas.width - 120, 55);
+            
+            // Instrução
+            ctx.font = "14px 'Segoe UI'";
+            ctx.fillStyle = "rgba(255,255,255,0.6)";
+            ctx.fillText("Infinito | Quanto mais longe, maior a pontuação!", 20, 40);
+        }
+        
+        function drawGame() {
+            drawSky();
+            drawClouds();
+            drawMountains();
+            drawGround();
+            updatePhysics();
+            drawCat();
+            drawObstacles();
+            drawUI();
+        }
+        
+        function gameLoop() {
+            if (!gameRunning) return;
+            drawGame();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        function jump() {
+            if (!gameRunning) return;
+            if (cat.isOnGround) {
+                cat.velocityY = JUMP_POWER;
+                cat.isOnGround = false;
+            }
+        }
+        
+        function stopAllIntervals() {
+            if (obstacleInterval) clearInterval(obstacleInterval);
+            obstacleInterval = null;
+        }
+        
+        function endGame(message) {
+            if (!gameRunning) return;
+            gameRunning = false;
+            if (animationId) cancelAnimationFrame(animationId);
+            stopAllIntervals();
+            
+            const wasHighScore = checkAndAddHighScore(score);
+            
+            gameOverDiv.style.display = "block";
+            gameOverDiv.innerHTML = `
+                ${message}<br>
+                <span style="font-size:clamp(24px, 6vw, 32px)">✨ Pontuação: ${score} ✨</span><br>
+                ${wasHighScore ? '<span style="color:#f9ca24;">🏆 NOVO RECORDE! 🏆</span><br>' : ''}
+                <button id="restartBtn">🔁 JOGAR NOVAMENTE</button>
+            `;
+            
+            const restartBtn = document.getElementById("restartBtn");
+            if (restartBtn) {
+                restartBtn.addEventListener("click", () => {
+                    gameOverDiv.style.display = "none";
+                    menu.style.display = "flex";
+                    canvas.style.display = "block";
+                    gameRunning = false;
+                    updateRankingDisplay();
+                });
+            }
+        }
+        
+        function startGame() {
+            if (gameRunning) return;
+            
+            if (currentPlayerName === "Jogador" && playerNameInput.value.trim() !== "") {
+                savePlayerName();
+            }
+            
+            menu.style.display = "none";
+            canvas.style.display = "block";
+            gameOverDiv.style.display = "none";
+            
+            initGame();
+            gameRunning = true;
+            
+            if (animationId) cancelAnimationFrame(animationId);
+            stopAllIntervals();
+            
+            animationId = requestAnimationFrame(gameLoop);
+            
+            obstacleInterval = setInterval(() => {
+                if (gameRunning) createObstacle();
+            }, OBSTACLE_INTERVAL_MS);
+        }
+        
+        // Eventos
+        window.addEventListener("keydown", (e) => {
+            if (e.code === "Space") {
+                e.preventDefault();
+                jump();
+            }
+        });
+        
+        window.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            jump();
+        });
+        
+        document.getElementById("startBtn").addEventListener("click", startGame);
+        document.getElementById("saveNameBtn").addEventListener("click", savePlayerName);
+        document.getElementById("resetRankBtn").addEventListener("click", resetRanking);
+        
+        document.body.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+        
+        // Inicialização
+        loadPlayerName();
+        updateRankingDisplay();
+    })();
+</script>
+</body>
+</html>
